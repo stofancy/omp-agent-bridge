@@ -1,0 +1,19 @@
+{
+  "name": "omp-codex-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "omp 扩展：把 Codex CLI（codex app-server）作为可双向沟通的后台子代理",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^7.0.2"
+  }
+}
