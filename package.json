@@ -1,9 +1,10 @@
 {
-  "name": "omp-codex-bridge",
+  "name": "omp-agent-bridge",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "omp 扩展：把 Codex CLI（codex app-server）作为可双向沟通的后台子代理",
+  "description": "omp 扩展：把外部编码代理 CLI 作为可双向沟通的后台子代理（当前支持 Codex CLI）",
+  "license": "MIT",
   "omp": {
     "extensions": [
       "./index.ts"
@@ -13,6 +14,7 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "18.12.2",
     "@types/bun": "^1.4.3",
     "typescript": "^7.0.2"
   }

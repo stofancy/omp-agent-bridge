@@ -1,4 +1,4 @@
-// omp ↔ Codex CLI 双向桥接扩展。
+// omp-agent-bridge：把外部编码代理 CLI 作为 omp 可双向沟通的后台子代理。当前接入 Codex CLI。
 // 由本扩展启动 `codex app-server`（JSON-RPC over stdio），把 Codex 会话作为 omp 的后台子代理：
 // - omp 侧工具：codex_start / codex_send / codex_stop / codex_status
 // - Codex 侧动态工具：ask_omp（由 omp 主会话模型带着当前对话上下文回答）
@@ -21,7 +21,7 @@ interface CodexSession {
 	files: Set<string>;
 }
 
-const MESSAGE_TYPE = "codex-bridge";
+const MESSAGE_TYPE = "agent-bridge";
 
 const ASK_OMP_TOOL = {
 	type: "function",
@@ -80,7 +80,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 				deliverAs === "aside" ? { deliverAs, triggerTurn: true } : { deliverAs },
 			);
 		} catch (err) {
-			pi.logger.warn(`codex-bridge: sendMessage failed: ${String(err)}`);
+			pi.logger.warn(`agent-bridge: sendMessage failed: ${String(err)}`);
 		}
 	};
 
@@ -116,7 +116,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 		void child.exited.then((code) => onServerExit(child, code));
 		ready = (async () => {
 			await request("initialize", {
-				clientInfo: { name: "omp-codex-bridge", version: "1.0.0" },
+				clientInfo: { name: "omp-agent-bridge", version: "1.0.0" },
 				// 动态工具（dynamicTools）属于 experimental API，必须显式开启
 				capabilities: { experimentalApi: true, requestAttestation: false },
 			});
@@ -163,7 +163,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 				}
 			}
 		} catch (err) {
-			pi.logger.warn(`codex-bridge: read loop ended: ${String(err)}`);
+			pi.logger.warn(`agent-bridge: read loop ended: ${String(err)}`);
 		}
 	};
 
@@ -190,7 +190,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 		}
 		if (msg.id !== undefined) {
 			void handleServerRequest(msg.id, method, params).catch((err) => {
-				pi.logger.warn(`codex-bridge: server request ${method} failed: ${String(err)}`);
+				pi.logger.warn(`agent-bridge: server request ${method} failed: ${String(err)}`);
 				try {
 					write({ id: msg.id, error: { code: -32603, message: String(err) } });
 				} catch {
@@ -202,7 +202,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 		try {
 			handleNotification(method, params);
 		} catch (err) {
-			pi.logger.warn(`codex-bridge: notification ${method} failed: ${String(err)}`);
+			pi.logger.warn(`agent-bridge: notification ${method} failed: ${String(err)}`);
 		}
 	};
 
@@ -314,7 +314,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 				respond(id, { action: "decline", content: null, _meta: null });
 				return;
 			default:
-				write({ id, error: { code: -32601, message: `omp-codex-bridge does not handle ${method}` } });
+				write({ id, error: { code: -32601, message: `omp-agent-bridge does not handle ${method}` } });
 		}
 	};
 
@@ -344,7 +344,7 @@ export default function codexBridge(pi: ExtensionAPI) {
 
 	const requireMain = (ctx: ExtensionContext) => {
 		latestCtx = ctx;
-		if (ctx.agent?.kind === "sub") throw new Error("Codex 桥接工具只在 omp 主会话可用，子代理不能派出 Codex。");
+		if (ctx.agent?.kind === "sub") throw new Error("Codex 工具只在 omp 主会话可用，子代理不能派出 Codex。");
 	};
 
 	pi.on("session_start", (_event, ctx) => {

@@ -8,12 +8,7 @@
     "skipLibCheck": true,
     "types": [
       "bun"
-    ],
-    "paths": {
-      "@oh-my-pi/pi-coding-agent": [
-        "/home/ztmdsbt/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent"
-      ]
-    }
+    ]
   },
   "include": [
     "index.ts"
