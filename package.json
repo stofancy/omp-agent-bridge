@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "omp 扩展：把外部编码代理 CLI 作为可双向沟通的后台子代理（当前支持 Codex CLI）",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "omp": {
     "extensions": [
       "./index.ts"
